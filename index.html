@@ -163,6 +163,24 @@ details[open] summary::before{content:"–"}
   .ctl{width:50px;height:50px}.ctl.end{width:56px}
 }
 
+/* live on YouTube + stage view (host captures it with OBS) */
+.ctl.livebtn[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.ctl.livebtn,.ctl.stagebtn{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink)}
+.stagecard,.stagemark,.stageexit{display:none}
+#call.stageview{grid-template-rows:1fr;padding:0;background:#000}
+#call.stageview .topbar,#call.stageview .controls,#call.stageview .tagrec,#call.stageview .frame .ov{display:none}
+#call.stageview .stage{padding:16px}
+#call.stageview .mirror{transform:none}
+#call.stageview.guest-hidden #remoteFrame,#call.stageview.alone #remoteFrame{display:none}
+#call.stageview.guest-hidden .stage,#call.stageview.alone .stage{grid-template-columns:1fr;grid-template-rows:1fr}
+#call.stageview .stagemark{display:block;position:absolute;left:28px;top:28px;z-index:6;font-family:var(--mono);font-size:13px;letter-spacing:.12em;background:rgba(0,0,0,.62);border-radius:8px;padding:6px 10px}
+#call.stageview .stagemark b{color:var(--sun)}
+#call.stageview.offair .stagecard{display:grid;place-items:center;position:absolute;inset:0;z-index:7;background:#000;font-family:var(--display);font-size:clamp(32px,8vmin,72px);letter-spacing:.04em;text-align:center}
+#call.stageview .stageexit{display:block;position:absolute;right:16px;bottom:16px;z-index:8;opacity:0}
+#call.stageview .stageexit:hover,#call.stageview .stageexit:focus{opacity:1}
+body:has(#call.stageview) #toasts{display:none}
+@media (max-width:700px){#ctlStageW{display:none!important}}
+@media (max-width:480px){.controls{gap:4px;padding-left:6px;padding-right:6px}.ctlw{width:54px}.ctl,.ctl.end{width:48px;height:48px}}
 /* sheets & toasts */
 .sheet{position:fixed;left:50%;bottom:calc(110px + var(--sab));transform:translateX(-50%);z-index:30;width:min(440px,calc(100% - 24px));background:#0e0e0e;border:1px solid var(--line2);border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:fadeUp .3s var(--ease) both}
 .sheet h4{margin:0 0 6px;font-size:16px}
@@ -247,6 +265,7 @@ details[open] summary::before{content:"–"}
       <h2><span id="inviterName">Ron</span> invited you to a <em>pod.BRO</em> session.</h2>
       <p>It's a private one-to-one video conversation, right here in your browser. Nothing to install. First, let's make sure your camera and mic are working.</p>
     </div>
+    <p class="small" id="liveNote" style="margin-bottom:12px" hidden>The host can choose to stream a session live on YouTube. You will be asked first, and you can say no.</p>
     <button class="btn primary block" id="btnAllow" type="button" aria-label="Allow camera and microphone">Allow camera &amp; mic</button>
     <p class="small" style="margin-top:12px;text-align:center">Your browser will ask for permission. Please tap <b>Allow</b>.</p>
     <p class="small mono" id="roomInfo" style="text-align:center;margin-top:6px" aria-live="polite"></p>
@@ -280,11 +299,15 @@ details[open] summary::before{content:"–"}
   <div class="topbar">
     <span class="brand" aria-label="pod.BRO"><span class="logo"><i></i>BRO</span><span class="tag"><b>pod</b>.BRO</span></span>
     <div class="status">
+      <span class="pill rec" id="liveBadge" hidden><span class="dot"></span><span id="liveBadgeText">LIVE on YouTube</span></span>
       <span class="pill rec" id="recBadge" hidden><span class="dot"></span><span id="recBadgeText">Recording</span></span>
       <span class="pill warn" id="qualityPill" hidden></span>
       <span class="pill" id="timerPill" aria-label="Session time"><span class="dot"></span><span id="timer">00:00</span></span>
     </div>
   </div>
+  <div class="stagemark"><b>pod</b>.BRO</div>
+  <div class="stagecard">Not live right now</div>
+  <button class="btn stageexit" id="btnStageExit" type="button">Exit stage view (Esc)</button>
   <div class="stage" id="stage">
     <div class="frame" id="localFrame">
       <video id="localVideo" playsinline autoplay muted class="mirror"></video>
@@ -311,6 +334,8 @@ details[open] summary::before{content:"–"}
     <div class="ctlw"><button class="ctl" id="ctlCam" type="button" aria-label="Turn camera off" aria-pressed="false"><svg><use href="#i-cam"/></svg></button><span id="ctlCamTxt">Camera</span></div>
     <div class="ctlw" id="ctlFlipW" hidden><button class="ctl" id="ctlFlip" type="button" aria-label="Switch camera"><svg><use href="#i-flip"/></svg></button><span>Flip</span></div>
     <div class="ctlw"><button class="ctl recbtn" id="ctlRec" type="button" aria-label="Start recording your side" aria-pressed="false"><svg><use href="#i-rec"/></svg></button><span id="ctlRecTxt">Record</span></div>
+    <div class="ctlw" id="ctlLiveW" hidden><button class="ctl livebtn" id="ctlLive" type="button" aria-label="Turn live on" aria-pressed="false">LIVE</button><span id="ctlLiveTxt">Off</span></div>
+    <div class="ctlw" id="ctlStageW" hidden><button class="ctl stagebtn" id="ctlStage" type="button" aria-label="Open stage view for OBS">OBS</button><span>Stage</span></div>
     <div class="ctlw"><button class="ctl end" id="ctlEnd" type="button" aria-label="End session"><svg><use href="#i-end"/></svg></button><span>End</span></div>
   </div>
 </section>
@@ -412,7 +437,7 @@ const S = {
   stream: null, audioOnly: false, mic: true, cam: true, facing: 'user', videoInputs: 0,
   peer: null, remote: {}, remoteStatus: 'waiting',
   rec: null, recChunks: [], recordings: [], recording: false,
-  startedAt: 0, connectedOnce: false, iceServers: null, wakeLock: null, gone: new Set(),
+  startedAt: 0, connectedOnce: false, live: false, liveOk: null, iceServers: null, wakeLock: null, gone: new Set(),
 };
 if (DEBUG) window.pod = S;
 
@@ -796,6 +821,7 @@ async function join() {
     $('#localFrame').classList.add(S.role === 'host' ? 'is-host' : 'is-guest');
     $('#remoteFrame').classList.add(S.role === 'host' ? 'is-guest' : 'is-host');
     renderLocalToggles();
+    $('#ctlLiveW').hidden = $('#ctlStageW').hidden = S.role !== 'host';
     attachLocal($('#localVideo'));
     $('#previewVideo').srcObject = null;
     S.stream.getTracks().forEach(watchTrack);
@@ -850,7 +876,7 @@ async function endSession() {
   leaveRoom(); stopMedia(); stopClock(); releaseWake();
   const mins = S.startedAt ? fmt(Date.now() - S.startedAt) : '';
   msgScreen({
-    kicker: 'Session ended', title: 'Thank you for the <em>conversation.</em>',
+    kicker: S.live ? 'Session ended. Stop streaming in OBS now' : 'Session ended', title: 'Thank you for the <em>conversation.</em>',
     text: (mins ? `You were together for ${mins}. ` : '') + (S.recordings.length ? 'Your recording is ready below. Please save it before you close this page.' : 'Your session has ended.'),
     recordings: true,
     actions: [
@@ -982,6 +1008,7 @@ function closePeer(reason) {
   clearTimeout(p.restartTimer); clearTimeout(p.rebuildTimer); clearTimeout(p.leadTimer);
   try { p.pc.ontrack = p.pc.onicecandidate = p.pc.onnegotiationneeded = p.pc.onconnectionstatechange = null; p.pc.close(); } catch { /* closed */ }
   const v = $('#remoteVideo'); v.srcObject = null;
+  if (reason !== 'rebuild') { S.liveOk = null; closeLiveSheet(); if (S.remote[p.id]) { S.remote[p.id].live = false; S.remote[p.id].liveOk = null; } }
   $('#timerPill').classList.remove('live');
   setQuality('');
   if (reason === 'left' || reason === 'ended') {
@@ -1012,11 +1039,12 @@ function onMessage(msg) {
   if (msg.t === 'sig') { if (S.peer && S.peer.id === from) onSig(msg); }
   else if (msg.t === 'state') {
     const prev = S.remote[from] || {};
-    S.remote[from] = { ...prev, name: msg.name, role: msg.role, mic: msg.mic, cam: msg.cam, rec: msg.rec };
+    S.remote[from] = { ...prev, name: msg.name, role: msg.role, mic: msg.mic, cam: msg.cam, rec: msg.rec, live: msg.live, liveOk: msg.liveOk };
     if (S.peer && S.peer.id === from) {
       if (msg.rec !== prev.rec && prev.rec !== undefined) toast(msg.rec ? `${msg.name} started recording their side.` : `${msg.name} stopped recording.`);
       else if (msg.rec && prev.rec === undefined) toast(`${msg.name} is recording their side.`);
       renderRemote(); renderRecBadge();
+      onLiveState(msg, prev);
     }
   } else if (msg.t === 'bye') {
     S.gone.add(from);
@@ -1031,7 +1059,7 @@ function onMessage(msg) {
 
 function sendState() {
   if (!S.joined) return;
-  send({ t: 'state', name: S.name, role: S.role, mic: S.mic, cam: S.cam && !S.audioOnly, rec: S.recording });
+  send({ t: 'state', name: S.name, role: S.role, mic: S.mic, cam: S.cam && !S.audioOnly, rec: S.recording, live: S.live, liveOk: S.liveOk });
 }
 
 function peerName() { const p = S.peer; return (p && S.remote[p.id] && S.remote[p.id].name) || (S.role === 'host' ? 'your guest' : CONFIG.HOST_NAME); }
@@ -1098,6 +1126,54 @@ function renderRecBadge() {
   $('#remoteRecTag').hidden = !r.rec;
 }
 
+/* ---------- live on YouTube (OBS does the streaming; the guest must agree first) ---------- */
+function renderLive() {
+  const p = S.peer, r = (p && S.remote[p.id]) || {};
+  const host = S.role === 'host';
+  const waiting = !!(host && S.live && p && r.liveOk !== true);
+  const on = host ? S.live && !waiting : !!(r.live && S.liveOk === true);
+  $('#liveBadge').hidden = !(on || waiting);
+  $('#liveBadgeText').textContent = waiting ? 'Waiting for guest OK' : 'LIVE on YouTube';
+  const b = $('#ctlLive');
+  b.setAttribute('aria-pressed', String(S.live));
+  b.setAttribute('aria-label', S.live ? 'Turn live off' : 'Turn live on');
+  $('#ctlLiveTxt').textContent = S.live ? 'On' : 'Off';
+  // until the guest agrees they are neither shown nor heard, so OBS cannot pick them up
+  $('#remoteVideo').muted = waiting;
+  const c = $('#call').classList;
+  c.toggle('offair', !S.live); c.toggle('alone', !p); c.toggle('guest-hidden', waiting);
+}
+function setLive(on) {
+  S.live = on;
+  Object.values(S.remote).forEach(r => { r.liveOk = null; });
+  renderLive(); sendState();
+  toast(on ? (S.peer ? 'Asking your guest. Start streaming in OBS once they agree.' : 'Live is on. Now press Start Streaming in OBS.') : 'Live is off. Press Stop Streaming in OBS to end the broadcast.', 6000);
+}
+function onLiveState(msg, prev) {
+  if (S.role === 'host') {
+    const r = S.remote[msg.from];
+    if (!S.live) r.liveOk = null;
+    else if (msg.liveOk === false) { setLive(false); toast(msg.name + ' said no. Stop streaming in OBS.', 8000); }
+    else if (msg.liveOk === true && prev.liveOk !== true) toast(msg.name + ' agreed. You are clear to go live.', 6000);
+  } else if (msg.role === 'host') {
+    if (msg.live) { if (S.liveOk === null) askLive(msg.name); }
+    else { S.liveOk = null; closeLiveSheet(); if (prev.live) toast('Live is off.'); }
+  }
+  renderLive();
+}
+function askLive(name) {
+  if ($('#liveSheet')) return;
+  const sh = document.createElement('div'); sh.className = 'sheet'; sh.id = 'liveSheet';
+  sh.setAttribute('role', 'alertdialog'); sh.setAttribute('aria-labelledby', 'liveTitle');
+  sh.innerHTML = '<h4 id="liveTitle">Go live on YouTube?</h4><p>' + esc(name || 'The host') + ' wants to stream this session live on YouTube. Your video, voice and name will be public to anyone who can watch the stream, and the recording is saved on YouTube.</p><div class="row"><button class="btn" type="button" id="liveNo">No</button><button class="btn primary" type="button" id="liveYes">I agree</button></div>';
+  document.body.appendChild(sh);
+  const answer = ok => { S.liveOk = ok; closeLiveSheet(); renderLive(); sendState(); };
+  $('#liveNo').onclick = () => answer(false);
+  $('#liveYes').onclick = () => answer(true);
+  announce('The host wants to go live on YouTube. Please choose.');
+}
+function closeLiveSheet() { $('#liveSheet')?.remove(); }
+function stageView(on) { $('#call').classList.toggle('stageview', on); $('#localName').textContent = S.name + (on ? '' : ' (you)'); }
 /* ---------- connection quality ---------- */
 function setQuality(txt) { const q = $('#qualityPill'); q.hidden = !txt; q.textContent = txt; if (txt) announce(txt); }
 let lastStats = null;
@@ -1263,6 +1339,7 @@ function enterRoom(code) {
   S.role = hostedCodes().includes(code) ? 'host' : 'guest';
   $('#hostWelcome').hidden = S.role !== 'host';
   $('#guestWelcome').hidden = S.role !== 'guest';
+  $('#liveNote').hidden = S.role !== 'guest';
   if (S.role === 'host') {
     $('#shareLink').textContent = shareUrl().replace(/^https?:\/\//, '');
     $('#btnWa').href = 'https://wa.me/?text=' + encodeURIComponent(inviteText());
@@ -1310,8 +1387,11 @@ $('#ctlCam').onclick = () => setCam(!S.cam);
 $('#ctlFlip').onclick = flipCamera;
 $('#ctlRec').onclick = () => (S.recording ? stopRecording() : startRecording());
 $('#ctlEnd').onclick = confirmEnd;
+$('#ctlLive').onclick = () => setLive(!S.live);
+$('#ctlStage').onclick = () => stageView(true);
+$('#btnStageExit').onclick = () => stageView(false);
 $('#btnTapPlay').onclick = () => { $('#tapToPlay').hidden = true; playRemote(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); stageView(false); } });
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && S.joined) { keepAwake(); reacquireVideo(); reacquireAudio(); playRemote(); }
