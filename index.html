@@ -17,7 +17,7 @@
 <style>
 :root{
   --bg:#000; --panel:#0c0c0c; --panel2:#141414; --ink:#f2f0eb; --muted:#8d8b86; --line:#242424; --line2:#333;
-  --red:#d10000; --red-dim:rgba(209,0,0,.16);
+  --red:#d10000; --red-dim:rgba(209,0,0,.16); --sun:#ffb000;
   --display:'Bebas Neue',Impact,'Arial Narrow',sans-serif;
   --body:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -39,18 +39,18 @@ a{color:inherit}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand .logo{font-size:30px}
 .brand .tag{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--muted);border-left:1px solid var(--line2);padding-left:12px;line-height:1.1}
-.brand .tag b{color:var(--red);font-weight:700}
+.brand .tag b{color:var(--sun);font-weight:700}
 
 /* generic screens */
 .screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(20px + var(--sat)) calc(22px + var(--sar)) calc(24px + var(--sab)) calc(22px + var(--sal))}
 .screen > header{display:flex;align-items:center;justify-content:space-between;max-width:1080px;width:100%;margin:0 auto}
 .wrap{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:460px;margin:0 auto;padding:28px 0 12px}
 .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:10px}
-.kicker::before{content:"";width:18px;height:1px;background:var(--red)}
+.kicker::before{content:"";width:18px;height:1px;background:var(--sun)}
 h1,h2{font-family:var(--display);font-weight:400;letter-spacing:.01em;line-height:.95;margin:0 0 16px}
 h1{font-size:clamp(46px,12vw,72px)}
 h2{font-size:clamp(36px,9vw,52px)}
-h1 em,h2 em{font-style:normal;color:var(--red)}
+h1 em,h2 em{font-style:normal;color:var(--sun)}
 p{line-height:1.55;margin:0 0 14px;color:#cfccc6;font-size:16px}
 .small{font-size:13.5px;color:var(--muted)}
 .mono{font-family:var(--mono)}
@@ -58,7 +58,7 @@ p{line-height:1.55;margin:0 0 14px;color:#cfccc6;font-size:16px}
 .btn:hover{border-color:#4a4a4a}
 .btn:active{transform:scale(.98)}
 .btn:focus-visible,.ctl:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;box-shadow:0 10px 34px -12px rgba(209,0,0,.7)}
+.btn.primary{background:var(--sun);border-color:var(--sun);color:#000;font-weight:700;box-shadow:0 10px 34px -12px rgba(255,176,0,.7)}
 .btn.primary:hover{background:#e00b0b}
 .btn.block{width:100%}
 .btn[disabled]{opacity:.5;pointer-events:none}
@@ -76,7 +76,7 @@ p{line-height:1.55;margin:0 0 14px;color:#cfccc6;font-size:16px}
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;color:var(--muted);font-size:14.5px;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}
 summary::-webkit-details-marker{display:none}
-summary::before{content:"+";font-family:var(--mono);color:var(--red);width:14px}
+summary::before{content:"+";font-family:var(--mono);color:var(--sun);width:14px}
 details[open] summary::before{content:"–"}
 .err{color:#ff6b6b;font-size:14px;min-height:1em;margin:6px 0 0}
 .linkbox{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);background:#070707;border-radius:14px;padding:6px 6px 6px 16px;margin:0 0 12px}
@@ -94,7 +94,7 @@ details[open] summary::before{content:"–"}
 .mark{font-size:120px;margin:0 0 22px;line-height:.8}
 .hero-meta{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 26px}
 .hero-meta span{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
-.hero-meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
+.hero-meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--sun)}
 
 /* preview on setup */
 .preview{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line);margin:0 0 18px}
@@ -121,7 +121,7 @@ details[open] summary::before{content:"–"}
 .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050505}
 .frame .label{position:absolute;left:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:8px;padding:6px 10px;max-width:calc(100% - 20px)}
 .frame .label .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.frame .label svg{width:14px;height:14px;color:var(--red);flex:none}
+.frame .label svg{width:14px;height:14px;color:var(--sun);flex:none}
 .frame .tagrec{position:absolute;right:10px;top:10px;z-index:3}
 .frame .avatar{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:radial-gradient(circle at 50% 45%,#181818,#080808 70%)}
 .frame .avatar b{font-family:var(--display);font-weight:400;font-size:clamp(48px,10vmin,96px);width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);padding-top:.08em}
@@ -129,7 +129,7 @@ details[open] summary::before{content:"–"}
 .frame .ov h3{font-family:var(--display);font-weight:400;font-size:clamp(26px,5vmin,38px);margin:0 0 6px;letter-spacing:.02em}
 .frame .ov p{font-size:14px;margin:0 0 12px;color:var(--muted);max-width:30ch}
 .frame .ov .linkbox{max-width:360px;width:100%;margin:4px 0 0}
-.spinner{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--red);animation:spin 1s linear infinite;margin:0 0 14px}
+.spinner{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--sun);animation:spin 1s linear infinite;margin:0 0 14px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tap{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(0,0,0,.55)}
 .frame.speaking{border-color:#555}
