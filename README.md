@@ -36,3 +36,7 @@ The publishable key in CONFIG is meant for browsers. The only requirement is tha
 ## Testing locally
 
 Serve the folder (`python3 -m http.server 8765`) and open `http://localhost:8765/?local=1` in two tabs of the same browser. With `&local=1`, signaling runs over the browser's BroadcastChannel instead of Supabase, so it's for testing only. `&debug=1` turns on console logs with the normal Supabase transport.
+
+## Screen sharing
+
+On a computer, the **Share** button sends your screen to the other person in place of your camera. Phones cannot share their screen from a browser, so the button is hidden there. Your own recording still captures your camera and mic.
